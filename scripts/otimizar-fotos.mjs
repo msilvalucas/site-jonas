@@ -14,7 +14,7 @@ import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CATEGORIAS, FOTOS } from './galeria.manifest.mjs';
+import { CATEGORIAS, FOTOS, LEGENDAS } from './galeria.manifest.mjs';
 
 const SRC = process.argv[2];
 if (!SRC || !fs.existsSync(SRC)) {
@@ -24,7 +24,14 @@ if (!SRC || !fs.existsSync(SRC)) {
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'galeria');
 const LARGURAS = [800, 1400];
 const QUALIDADE = { 800: 74, 1400: 76 };
-const IGNORADOS = new Set(['madrinha/Screenshot_2026-11-05-10-08-09-739_com.miui.mediaviewer.jpg (1).jpeg']); // duplicata exata
+const IGNORADOS = new Set([
+  'madrinha/Screenshot_2026-11-05-10-08-09-739_com.miui.mediaviewer.jpg (1).jpeg', // duplicata exata
+  // seção "Primeiras criações" do início do site: ver otimizar-origem.mjs
+  'primeira-criação/Editorial JONASxJONAS.jpeg',
+  'primeira-criação/Editorial JONASxJONAS 2.jpeg',
+  'primeira-criação/1686762387737.jpg.jpeg',
+  'primeira-criação/1686762696399.jpg.jpeg',
+]);
 
 // ── confere se o manifesto cobre exatamente o que existe na pasta ──
 const naPasta = [];
@@ -103,6 +110,7 @@ async function processa(foto, idx) {
     w: maior.w,
     h: maior.h,
     alt: foto.alt,
+    legenda: foto.t ?? LEGENDAS[`${foto.c}/${foto.s}`] ?? null,
     destaque: !!foto.d,
   };
   console.log(`${String(idx + 1).padStart(3)}/${FOTOS.length}  ${foto.c}/${base}  ${geradas.map((g) => `${g.w}w ${g.kb}KB`).join(' · ')}${crop ? '  [recorte]' : ''}`);

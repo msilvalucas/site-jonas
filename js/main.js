@@ -12,6 +12,7 @@
 
   const WA = '5554999182121';
   const wa = msg => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
+  const MSG_WA = 'Olá Jonas! Gostaria de conversar sobre um projeto!';
   const IMG = 'assets/img/';
 
   /* ---------- Projetos (formato previsto para o futuro CMS) ---------- */
@@ -150,7 +151,7 @@
     d('techs').replaceChildren(...p.techniques.map(t => Object.assign(document.createElement('span'), { textContent: t })));
     d('author').textContent = p.authorship === 'colaboracao' ? 'Colaboração — créditos de cada profissional abaixo.' : 'Autoral — Jonas Vidal Jr.';
     d('credits').replaceChildren(...p.credits.map(c => Object.assign(document.createElement('span'), { textContent: c })));
-    d('wa').href = wa('Olá, Jonas! Vi o projeto "' + p.title + '" no site e gostaria de conversar.');
+    d('wa').href = wa(MSG_WA);
     renderPhoto();
     dlg.hidden = false;
     dlg.scrollTop = 0;
@@ -195,6 +196,7 @@
     const l = s => $('[data-lb-' + s + ']', lb);
     let data = null, cat = 'destaques', sub = null, list = [];
     let lbOpen = false, lbIdx = 0, opener = null;
+    const SEM_TEXTO = new Set(['noivas', 'noivos']);
 
     const nomeCat = id => (data.categorias.find(c => c.id === id) || {}).nome || '';
     const nomeSub = (c, id) => ((data.categorias.find(x => x.id === c) || { subs: [] }).subs.find(s => s.id === id) || {}).nome || '';
@@ -224,7 +226,9 @@
         img.sizes = '(min-width: 1024px) 400px, 50vw';
         img.alt = f.alt; img.width = f.w; img.height = f.h;
         img.loading = 'lazy'; img.decoding = 'async';
-        b.append(img); frag.append(b);
+        b.append(img);
+        if (f.legenda) { const c = document.createElement('span'); c.className = 'mono gal-leg'; c.textContent = f.legenda; b.append(c); }
+        frag.append(b);
       });
       grid.replaceChildren(frag);
       const rotulo = cat === 'destaques' ? 'DESTAQUES' : cat === 'todas' ? 'TODAS AS FOTOS' : nomeCat(cat).toUpperCase() + (sub ? ' · ' + nomeSub(cat, sub).toUpperCase() : '');
@@ -251,7 +255,7 @@
     }
 
     function load() {
-      fetch('assets/galeria/galeria.json?v=3').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
+      fetch('assets/galeria/galeria.json?v=4').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
         data = j; statusEl.hidden = true;
         renderCats(); renderSubs(); renderList();
       }).catch(() => {
@@ -271,12 +275,13 @@
       img.srcset = srcset(f); img.sizes = '100vw';
       img.src = f.src + '-' + f.larguras[f.larguras.length - 1] + '.webp';
       img.alt = f.alt;
-      l('cap').textContent = f.alt;
+      // noivas e noivos: sem texto na foto; Festas: legenda do evento
+      l('cap').textContent = SEM_TEXTO.has(f.cat) ? '' : (f.legenda || f.alt);
       l('kicker').textContent = (nomeCat(f.cat) + (f.sub ? ' · ' + nomeSub(f.cat, f.sub) : '')).toUpperCase();
       l('count').textContent = (lbIdx + 1) + ' / ' + list.length;
       const single = list.length < 2;
       l('prev').disabled = single; l('next').disabled = single;
-      l('wa').href = wa('Olá, Jonas! Vi uma foto de ' + nomeCat(f.cat).toLowerCase() + ' na galeria do site e gostaria de conversar sobre uma criação parecida.');
+      l('wa').href = wa(MSG_WA);
       // pré-carrega as vizinhas
       [1, -1].forEach(d => { const n = list[(lbIdx + d + list.length) % list.length]; if (n && n !== f) new Image().src = n.src + '-' + n.larguras[n.larguras.length - 1] + '.webp'; });
     }
